@@ -35,6 +35,14 @@ import { nextTaskMetric, type TaskMetric } from "@/lib/task-metrics";
 
 import { DEVELOPER_DEMO_PATH, DEVELOPER_DEMO_SOURCE, DEVELOPER_SAMPLE_IDEA, DEVELOPER_TRIAL_PATH } from "@/lib/developer-demo";
 
+const postCopyPro = {
+  en: { title: "Use this on your next ticket", body: "Run more tasks with Umprompt Pro. Keep using the free plan if it’s enough for you.", action: "Compare Free and Pro" },
+  ru: { title: "Попробуйте на следующей задаче", body: "С Umprompt Pro можно обрабатывать больше задач. Если бесплатного тарифа хватает, оставайтесь на нём.", action: "Сравнить бесплатный тариф и Pro" },
+  es: { title: "Úsalo en tu próxima tarea", body: "Trabaja en más tareas con Umprompt Pro. Si el plan gratuito te basta, puedes seguir usándolo.", action: "Comparar el plan gratuito con Pro" },
+} satisfies Record<AppLanguage, { title: string; body: string; action: string }>;
+
+const postCopyProTracking = { source: "developer_demo", cta_variant: "post_copy_compare" } as const;
+
 const icons = [BookOpen, Mail, CalendarDays, Lightbulb, BriefcaseBusiness, Sparkles];
 export function StartExperience({ campaign }: {campaign?: "email" | typeof DEVELOPER_DEMO_SOURCE} = {}) {
   const { language, setLanguage } = useTranslations(); const c = beginnerCopy(language); const router = useRouter();
@@ -61,8 +69,15 @@ export function StartExperience({ campaign }: {campaign?: "email" | typeof DEVEL
   const [draftReady, setDraftReady] = useState(false);
   const [inputFocused, setInputFocused] = useState(false);
   const [limited, setLimited] = useState(false); const [weeklyLimited, setWeeklyLimited] = useState(false); const [copied, setCopied] = useState(false);
+  const offerLogged = useRef(false);
   const [editing, setEditing] = useState(false); const [editText, setEditText] = useState(""); const [score, setScore] = useState<PromptScore | null>(null);
   const [qualityOpen, setQualityOpen] = useState(false); const [qualityError, setQualityError] = useState<string | null>(null); const [outcome, setOutcome] = useState<boolean | null>(null); const [metric, setMetric] = useState<TaskMetric | null>(null);
+  const showPostCopyPro = developerDemo && authReady && !userId && step === 2 && copied && !editing && result?.context.delivery !== "answer";
+  useEffect(() => {
+    if (!showPostCopyPro || offerLogged.current) return;
+    offerLogged.current = true;
+    track("upgrade_cta_shown", postCopyProTracking);
+  }, [showPostCopyPro]);
   const panel = useRef<HTMLDivElement>(null); const ideas = useRef<HTMLElement>(null); const controller = useRef<AbortController | null>(null); const inFlight = useRef(false);
   const tailored = useIdeaQuestions({ idea, language, userId, enabled: step === 1 && !ideaEditing && !busy && !sourceLoading && !sourceError, ready: authReady, answers, snapshot: questionSnapshot });
   const questions = tailored.questions;
@@ -258,6 +273,11 @@ export function StartExperience({ campaign }: {campaign?: "email" | typeof DEVEL
         {result.context.delivery !== "answer" && <div><button className="beginner-improve" disabled={busy} aria-busy={improving} aria-describedby={improving ? "beginner-improve-status" : undefined} onClick={() => void improve()}>{improving ? <Loader2 className="animate-spin" size={18} /> : <Sparkles size={18} />}{improving ? feedback.improving : c.improve}</button>{improving && <div id="beginner-improve-status" role="status" aria-live="polite"><p>{feedback.estimate}</p><button type="button" className="beginner-secondary" onClick={() => controller.current?.abort()}>{feedback.cancel}</button></div>}</div>}<div className="beginner-output-top"><span>{result.context.delivery === "answer" ? c.steps[2] : c.prompt}</span><button disabled={busy} onClick={() => { setEditText(result.text); setEditing(true); setError(""); }}><PenLine size={15} />{c.edit}</button></div>{editing ? <div className="beginner-editing"><textarea aria-label={c.edit} value={editText} maxLength={16000} rows={15} onChange={(e) => setEditText(e.target.value)} /><div><button className="beginner-secondary" onClick={() => { setEditing(false); setError(""); }}>{c.cancel}</button><button className="beginner-primary" disabled={!editText.trim()} onClick={finishEdit}>{c.done}<Check size={16} /></button></div></div> : <div className="beginner-output" tabIndex={0}><PromptRenderer text={result.text} /></div>}
         {!editing && <><div className="beginner-result-actions"><button className="beginner-primary" onClick={() => void copy()}>{copied ? <Check size={19} /> : <Copy size={19} />}{copied ? c.copied : result.context.delivery === "answer" ? c.copyAnswer : c.copy}</button><button className="beginner-secondary" disabled={busy || result.saved} onClick={() => void save()}>{busy ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}{result.saved ? c.saved : userId ? c.save : c.signInSave}</button></div>
           {result.context.delivery !== "answer" && <><div className="beginner-handoff"><h2>{c.handoffTitle}</h2><ol>{handoffSteps(result.idea, language).map((line, i) => <li key={line}><span>{i + 1}</span>{line}</li>)}</ol><div className="beginner-result-actions">{assistantLinks.map(assistant => <a key={assistant.name} className="beginner-secondary" href={assistant.url} target="_blank" rel="noopener noreferrer">{feedback.open} {assistant.name}<ArrowRight size={16} /></a>)}</div><button type="button" className="beginner-primary" disabled={busy} onClick={() => { setDelivery("answer"); void generate("answer"); }}>{busy && !improving ? <Loader2 className="animate-spin" size={18} /> : <Sparkles size={18} />}{busy && !improving ? c.generating : feedback.here}</button><p>{feedback.hereHelp}</p></div>{qualityOpen && <ScorePanel score={score} isScoring={busy} error={qualityError} onRetry={async () => { if (inFlight.current) return; inFlight.current = true; setBusy(true); try { setScore(await readScore(result.text)); setQualityError(null); } catch { setQualityError(composerCopy(language).optimizeScoreError); } finally { inFlight.current = false; setBusy(false); } }} onOptimize={() => void improve()} isOptimizing={busy} />}</>}
+          {showPostCopyPro && <aside className="beginner-signup" aria-labelledby="post-copy-pro">
+            <h2 id="post-copy-pro">{postCopyPro[language].title}</h2>
+            <p>{postCopyPro[language].body}</p>
+            <a className="beginner-secondary" href="https://www.umprompt.com/plan" target="_blank" rel="noopener noreferrer" onClick={() => track("upgrade_cta_clicked", postCopyProTracking)}>{postCopyPro[language].action}<ArrowRight size={17} /></a>
+          </aside>}
           {userId && <DailyResultTools key={result.savedId??result.idea} idea={result.idea} answers={result.context.preferences?.answers??answers} extra={result.context.preferences?.extra??extra} context={result.context} routine={routine} onSaved={setRoutine} onNext={nextTask} disabled={busy} />}
           {(copied || result.context.delivery === "answer") && metric && <OutcomeFeedback key={metric.result_id} value={outcome} question={result.context.delivery === "answer" ? ({ en: "Was this result useful?", ru: "Результат оказался полезным?", es: "¿Te resultó útil?" })[language] : undefined} onFeedback={(value) => { track("answer_outcome_feedback", { ...metric, outcome: value }); if (value !== "not_tried") { setOutcome(value === "useful"); if (value === "useful") track("prompt_result_confirmed", { ...metric, outcome: value }); } }} />}{!userId && <aside className="beginner-signup"><h2>{c.signupTitle}</h2><p>{c.signup}</p><button className="beginner-secondary" onClick={signIn}>{c.signIn}<ArrowRight size={17} /></button></aside>}<button className="beginner-back beginner-new" disabled={busy} onClick={reset}>{c.next}<ArrowRight size={17} /></button></>}
       </section>}
