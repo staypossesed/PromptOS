@@ -33,9 +33,13 @@ import type { PromptContext, PromptScore } from "@/types/prompt";
 import { track } from "@/lib/analytics";
 import { nextTaskMetric, type TaskMetric } from "@/lib/task-metrics";
 
+import { DEVELOPER_DEMO_PATH, DEVELOPER_DEMO_SOURCE, DEVELOPER_SAMPLE_IDEA, DEVELOPER_TRIAL_PATH } from "@/lib/developer-demo";
+
 const icons = [BookOpen, Mail, CalendarDays, Lightbulb, BriefcaseBusiness, Sparkles];
-export function StartExperience({ campaign }: {campaign?: "email"} = {}) {
+export function StartExperience({ campaign }: {campaign?: "email" | typeof DEVELOPER_DEMO_SOURCE} = {}) {
   const { language, setLanguage } = useTranslations(); const c = beginnerCopy(language); const router = useRouter();
+  const developerDemo = campaign === DEVELOPER_DEMO_SOURCE;
+  const draftKey = developerDemo ? BEGINNER_DRAFT_KEY + ":developer-demo" : BEGINNER_DRAFT_KEY;
   const feedback = beginnerFeedback(language);
   const [improving, setImproving] = useState(false);
   const [continuing, startContinue] = useTransition();
@@ -47,7 +51,7 @@ export function StartExperience({ campaign }: {campaign?: "email"} = {}) {
   const [profileChoiceId,setProfileChoiceId]=useState(profileId??undefined);
   const [sourceError,setSourceError]=useState(false); const [sourceLoading,setSourceLoading]=useState(false); const [sourceRetry,setSourceRetry]=useState(0);
   const sourceLoaded=useRef(""); const restoreRoutineId=useRef<string|undefined>(undefined);
-  const [step, setStep] = useState(0); const [idea, setIdea] = useState("");
+  const [step, setStep] = useState(0); const [idea, setIdea] = useState(developerDemo ? DEVELOPER_SAMPLE_IDEA : "");
   const [ideaEditing, setIdeaEditing] = useState(false);
   const [questionSnapshot, setQuestionSnapshot] = useState<{idea: string; questions: BeginnerQuestion[]} | undefined>();
   const [answers, setAnswers] = useState<Record<string, string>>({}); const [custom, setCustom] = useState<Record<string, boolean>>({});
@@ -80,20 +84,20 @@ export function StartExperience({ campaign }: {campaign?: "email"} = {}) {
   useEffect(() => {
     let draft: ReturnType<typeof parseBeginnerDraft> = null;
     const restore = (value: NonNullable<typeof draft>) => { setQuestionSnapshot(value.questions ? {idea:value.idea,questions:value.questions} : undefined); setIdea(value.idea); setAnswers(value.answers); setExtra(value.extra); setDelivery(value.delivery); setResult(value.result); setStep(value.result ? 2 : value.idea ? 1 : 0); setMetric(value.metric); setOutcome(value.outcome);restoreRoutineId.current=value.routineId; };
-    try { draft = initialExplicitSource.current ? null : parseBeginnerDraft(sessionStorage.getItem(BEGINNER_DRAFT_KEY)); if (draft && !draft.owner) restore(draft); } catch {}
+    try { draft = initialExplicitSource.current ? null : parseBeginnerDraft(sessionStorage.getItem(draftKey)); if (draft && !draft.owner) restore(draft); } catch {}
     const supabase = createClient(); let active = true; let changed = false; let account: string | null = null;
     const resolveUser = (id: string | null) => {
       if (!active) return;
       if ((draft?.owner && draft.owner !== id) || (account && account !== id)) {
         setQuestionSnapshot(undefined); setIdea(""); setIdeaEditing(false); setAnswers({}); setExtra(""); setResult(null); setStep(0); setScore(null); setMetric(null);setProfile(null);setRoutine(null);setAppliedProgress("");sourceLoaded.current="";
-        try { sessionStorage.removeItem(BEGINNER_DRAFT_KEY); } catch {}
+        try { sessionStorage.removeItem(draftKey); } catch {}
       } else if (draft?.owner === id && draft) restore(draft);
       draft = null; account = id; setUserId(id); setAuthReady(true); setDraftReady(true);
     };
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => { if (event === "INITIAL_SESSION") return; changed = true; resolveUser(session?.user?.id ?? null); });
     void supabase.auth.getUser().then(({ data }) => { if (!changed) resolveUser(data.user?.id ?? null); }).catch(() => { if (active) setAuthReady(true); });
     return () => { active = false; listener.subscription.unsubscribe(); controller.current?.abort(); };
-  }, []);
+  }, [draftKey]);
   useEffect(() => {
     if(!authReady)return;
     const key=[userId,sourceId,routineId,taskId,profileId,fresh,sourceRetry,language].join("|"); if(sourceLoaded.current===key)return; sourceLoaded.current=key;
@@ -116,16 +120,16 @@ export function StartExperience({ campaign }: {campaign?: "email"} = {}) {
   useEffect(() => { if (!step) return; panel.current?.focus({ preventScroll: true }); panel.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); }, [step]);
   useEffect(()=>{if(!authReady||!userId||!restoreRoutineId.current)return;const id=restoreRoutineId.current;restoreRoutineId.current=undefined;const abort=new AbortController();void fetch("/api/workspace",{signal:abort.signal}).then(r=>r.ok?r.json():null).then(json=>{if(!abort.signal.aborted){const item=json?.data?.find((item:WorkspaceItem)=>item.id===id&&item.kind==="playbook");if(item)setRoutine(item);}}).catch(()=>{});return()=>abort.abort();},[authReady,userId]);
   function preserve(nextResult = result) {
-    try { sessionStorage.setItem(BEGINNER_DRAFT_KEY, JSON.stringify({ owner: userId, ...(questionDraft?.length ? {questions:questionDraft}:{}), ...(routine ? {routineId:routine.id}:{}), idea, answers, extra, delivery, result: nextResult, metric, outcome, createdAt: Date.now() })); return true; } catch { setError(c.storageError); return false; }
+    try { sessionStorage.setItem(draftKey, JSON.stringify({ owner: userId, ...(questionDraft?.length ? {questions:questionDraft}:{}), ...(routine ? {routineId:routine.id}:{}), idea, answers, extra, delivery, result: nextResult, metric, outcome, createdAt: Date.now() })); return true; } catch { setError(c.storageError); return false; }
   }
-  function signIn() { if (preserve()) router.push("/login?next=" + encodeURIComponent(explicitSource ? "/builder?" + params.toString() : "/")); }
+  function signIn() { if (preserve()) router.push("/login?next=" + encodeURIComponent(developerDemo ? DEVELOPER_TRIAL_PATH : explicitSource ? "/builder?" + params.toString() : "/")); }
   useEffect(() => {
     if (!draftReady) return;
-    if (!idea && !result) { try { sessionStorage.removeItem(BEGINNER_DRAFT_KEY); } catch {} return; }
+    if (!idea && !result) { try { sessionStorage.removeItem(draftKey); } catch {} return; }
     const draftQuestions = parseQuestionSnapshot(questions);
-    const timer = setTimeout(() => { try { sessionStorage.setItem(BEGINNER_DRAFT_KEY, JSON.stringify({ owner: userId, ...(draftQuestions?.length ? {questions:draftQuestions}:{}), ...(routine ? {routineId:routine.id}:{}), idea, answers, extra, delivery, result, metric, outcome, createdAt: Date.now() })); } catch {} }, 250);
+    const timer = setTimeout(() => { try { sessionStorage.setItem(draftKey, JSON.stringify({ owner: userId, ...(draftQuestions?.length ? {questions:draftQuestions}:{}), ...(routine ? {routineId:routine.id}:{}), idea, answers, extra, delivery, result, metric, outcome, createdAt: Date.now() })); } catch {} }, 250);
     return () => clearTimeout(timer);
-  }, [draftReady, userId, idea, answers, extra, delivery, result, metric, outcome, routine, questions]);
+  }, [draftReady, userId, idea, answers, extra, delivery, result, metric, outcome, routine, questions, draftKey]);
   function begin(value = idea) { if (!canExpandIdea(value)) { setError(c.invalid); return; } setIdea(value); startContinue(() => setStep(1)); track("task_started", {language, user_segment:userId ? "account" : "guest", source:campaign ?? "general"}); setError(""); setLimited(false); setWeeklyLimited(false); }
   function pick(value: string) { setQuestionSnapshot(undefined); setIdea(value); setAnswers({}); setCustom({}); setExtra(""); setDelivery("prompt"); setError(""); if (value) {setStep(1);track("task_started", {language, user_segment:userId ? "account" : "guest", source:campaign ?? "example"});} else document.getElementById("beginner-idea")?.focus(); }
   function updateReviewedIdea(value: string) {
@@ -168,7 +172,7 @@ export function StartExperience({ campaign }: {campaign?: "email"} = {}) {
   }
   async function copy() {
     if (!result?.text.trim()) { setError(c.empty); return; }
-    try { await navigator.clipboard.writeText(result.text); setCopied(true); track("prompt_copied", { ...metric }); } catch { setError(c.copyError); }
+    try { await navigator.clipboard.writeText(result.text); setCopied(true); track("prompt_copied", { ...metric, ...(developerDemo ? {source:DEVELOPER_DEMO_SOURCE} : {}) }); } catch { setError(c.copyError); }
   }
   async function save() {
     if (!result?.text.trim() || inFlight.current) return; if (!userId) { signIn(); return; }
@@ -205,18 +209,18 @@ export function StartExperience({ campaign }: {campaign?: "email"} = {}) {
   }
   function prepareNewTask() {
     if (result && !result.saved && !window.confirm(d.replace)) return false;
-    try { sessionStorage.removeItem(BEGINNER_DRAFT_KEY); } catch {}
+    try { sessionStorage.removeItem(draftKey); } catch {}
     return true;
   }
   function reset() {
     if (!prepareNewTask()) return;
     // A new document also cancels old async UI work and bypasses draft restoration.
-    window.location.assign("/?fresh=1");
+    window.location.assign(developerDemo ? DEVELOPER_DEMO_PATH : "/?fresh=1");
   }
   function applySavedDetails(){if(routine?.kind!=="playbook")return;const settings=routine.payload.routine;const previous=beginnerQuestions(routine.payload.idea,settings?.language??language);const current=beginnerQuestions(idea,language);setAnswers(Object.fromEntries(Object.entries(settings?.answers??{}).map(([id,value])=>{const index=previous.find(q=>q.id===id)?.options.indexOf(value)??-1;return[id,index>=0?current.find(q=>q.id===id)?.options[index]??value:value];})));setExtra(settings?.extra??"");setAppliedProgress(settings?.progress??"");setDetailsApplied(true);}
-  function nextTask(value:string){if(!result)return;if(!result.saved&&!window.confirm(d.replace))return;setIdea(value);setAnswers({});setCustom({});setExtra("");setResult(null);setStep(1);setScore(null);setMetric(null);setOutcome(null);setProfile(null);setRoutine(null);setDetailsApplied(false);setAppliedProgress("");setCopied(false);setEditing(false);setError("");router.replace("/builder");}
+  function nextTask(value:string){if(!result)return;if(!result.saved&&!window.confirm(d.replace))return;setIdea(value);setAnswers({});setCustom({});setExtra("");setResult(null);setStep(1);setScore(null);setMetric(null);setOutcome(null);setProfile(null);setRoutine(null);setDetailsApplied(false);setAppliedProgress("");setCopied(false);setEditing(false);setError("");if(!developerDemo)router.replace("/builder");}
   return <div className="beginner-shell">
-    <header className="beginner-header"><Link href="/?fresh=1" prefetch={false} aria-label="Umprompt" title={c.next} onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); reset(); }}><Logo size={46} className="beginner-brand" /></Link><nav className="beginner-nav" aria-label={c.language}>
+    <header className="beginner-header"><Link href={developerDemo ? DEVELOPER_DEMO_PATH : "/?fresh=1"} prefetch={false} aria-label="Umprompt" title={c.next} onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); reset(); }}><Logo size={46} className="beginner-brand" /></Link><nav className="beginner-nav" aria-label={c.language}>
       <label className="beginner-language"><Globe size={17} aria-hidden="true" /><span className="sr-only">{c.language}</span><select aria-label={c.language} disabled={busy} value={language} onChange={(e) => setLanguage(e.target.value as AppLanguage)}>{(["en", "ru", "es"] as const).map((lang) => <option key={lang} value={lang}>{languageLabels[lang]}</option>)}</select></label>
       <Link className="beginner-nav-plans" href="/plan?returnTo=%2F%3Fresume%3Dcheckout" onClick={(e) => { if (!preserve()) e.preventDefault(); }}>{c.plans}</Link>{userId ? <Link className="beginner-signin" href="/dashboard">{c.workspace}<ArrowRight size={16} /></Link> : <button className="beginner-signin" onClick={signIn}>{c.signIn}<ArrowRight size={16} /></button>}
     </nav></header>
@@ -225,23 +229,24 @@ export function StartExperience({ campaign }: {campaign?: "email"} = {}) {
       {sourceLoading && <p role="status">{d.loading}</p>}{sourceError && <div role="alert" className="beginner-error"><p>{d.loadError}</p><button className="beginner-secondary" onClick={()=>{sourceLoaded.current="";setSourceRetry(n=>n+1);}}>{d.retry}</button><Link href="/dashboard">{d.back}</Link></div>}
       {!sourceLoading&&!sourceError&&(sourceId||routineId)&&authReady&&!userId&&<div className="daily-memory"><p>{d.signin}</p><button className="beginner-primary" onClick={signIn}>{c.signIn}</button></div>}
       {!sourceLoading&&!sourceError&&(!(sourceId||routineId)||!!userId)&&<>
-      {step === 0 && <><section className="beginner-hero"><div className="beginner-intro"><p className="beginner-eyebrow"><Sparkles size={16} />{c.eyebrow}</p><h1>{campaign ? ec.emailTitle : c.title}</h1><p className="beginner-subtitle">{campaign ? ec.emailSubtitle : c.subtitle}</p>
+      {step === 0 && <><section className="beginner-hero"><div className="beginner-intro"><p className="beginner-eyebrow"><Sparkles size={16} />{c.eyebrow}</p><h1>{developerDemo ? "What should your coding agent build?" : campaign === "email" ? ec.emailTitle : c.title}</h1><p className="beginner-subtitle">{developerDemo ? "Edit the sample or replace it with your own request. Umprompt will help you turn it into an actionable brief." : campaign === "email" ? ec.emailSubtitle : c.subtitle}</p>
         <form className="beginner-composer" onSubmit={(e) => { e.preventDefault(); begin(); }}>
           <label htmlFor="beginner-idea">{c.ideaLabel}</label>
           <WritingAssistant id="beginner-idea" value={idea} language={language} owner={userId ?? "guest"}
             onChange={value => { setIdea(value); setAnswers({}); setCustom({}); setError(""); }}
             onFocusChange={setInputFocused} placeholder={c.placeholder}>
-            <IdeaPlaceholder key={language} active={!idea && !inputFocused} examples={campaign ? [c.tasks[1].idea] : c.tasks.map((task) => task.idea).filter(Boolean)} pauseLabel={composerCopy(language).pauseExamples} resumeLabel={composerCopy(language).resumeExamples} />
+            <IdeaPlaceholder key={language} active={!idea && !inputFocused} examples={developerDemo ? [] : campaign === "email" ? [c.tasks[1].idea] : c.tasks.map((task) => task.idea).filter(Boolean)} pauseLabel={composerCopy(language).pauseExamples} resumeLabel={composerCopy(language).resumeExamples} />
           </WritingAssistant>
           <p className="beginner-reassurance"><Sparkles size={15} />{c.reassurance}</p>
           {/* Keep focus until click: hiding a suggestion on pointer-down otherwise moves Continue before pointer-up. */}
           <button className="beginner-primary" type="submit" aria-busy={continuing} onPointerDown={event => event.preventDefault()} disabled={continuing || !canExpandIdea(idea)}>{c.continue}{continuing ? <Loader2 className="animate-spin" size={19} /> : <ArrowRight size={19} />}</button><p className="beginner-next-step">{ec.next}</p>
         </form>
-        <p className="beginner-provider beginner-clarify-disclosure">{qc.notice}</p><div className="beginner-below"><p><ShieldCheck size={15} />{c.free}</p><button type="button" onClick={() => ideas.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })}>{c.browse}<ArrowRight size={15} /></button></div>
-      </div><aside className="beginner-preview" aria-label={c.previewLabel}><p className="beginner-preview-label">{c.previewLabel}</p><StudyIllustration /><p className="beginner-preview-from">{preview ? preview.idea : c.previewFrom}</p><div className="beginner-preview-line"><ArrowRight size={20} /></div><div className="beginner-preview-to"><span className="beginner-check"><Check size={18} /></span><h2>{preview ? ec.prompt : c.previewTo}</h2><p>{preview ? preview.prompt : c.previewDetails}</p></div><button type="button" onClick={() => pick(c.tasks[campaign ? 1 : 0].idea)}>{c.useIdea}<ArrowRight size={17} /></button><small>{preview ? ec.sampleNote : c.previewNote}</small></aside></section>
+        <p className="beginner-provider beginner-clarify-disclosure">{qc.notice}</p><div className="beginner-below"><p><ShieldCheck size={15} />{c.free}</p>{!developerDemo && <button type="button" onClick={() => ideas.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })}>{c.browse}<ArrowRight size={15} /></button>}</div>
+      </div>{developerDemo ? <aside className="beginner-preview"><p className="beginner-preview-label">Good details to include</p><div className="beginner-preview-to"><h2>Tell the agent what done looks like.</h2><p>Mention the existing UI to match, what must stay untouched, and one check that would prove the change worked.</p></div><small>Use a fictional example if the real task contains secrets or client data.</small></aside> : <aside className="beginner-preview" aria-label={c.previewLabel}><p className="beginner-preview-label">{c.previewLabel}</p><StudyIllustration /><p className="beginner-preview-from">{preview ? preview.idea : c.previewFrom}</p><div className="beginner-preview-line"><ArrowRight size={20} /></div><div className="beginner-preview-to"><span className="beginner-check"><Check size={18} /></span><h2>{preview ? ec.prompt : c.previewTo}</h2><p>{preview ? preview.prompt : c.previewDetails}</p></div><button type="button" onClick={() => pick(c.tasks[campaign ? 1 : 0].idea)}>{c.useIdea}<ArrowRight size={17} /></button><small>{preview ? ec.sampleNote : c.previewNote}</small></aside>}</section>{!developerDemo && <>
         <section ref={ideas} className="beginner-ideas"><div className="beginner-section-heading"><div><h2>{c.ideasTitle}</h2><p>{c.ideasSubtitle}</p></div><Sparkles size={23} aria-hidden="true" /></div><div className="beginner-task-grid">{c.tasks.map((task, i) => { const Icon = icons[i]; return <button type="button" className={"beginner-task beginner-task-" + i} key={task.id} onClick={() => pick(task.idea)}><span className="beginner-task-icon"><Icon size={23} /></span><h3>{task.title}</h3><p>{task.description}</p><span className="beginner-task-arrow"><ArrowRight size={18} /></span></button>; })}</div></section>
         <Examples language={language} onTry={pick}/><FounderNote language={language}/>
         <LandingGuide language={language} onStart={() => { document.getElementById("beginner-idea")?.focus(); document.getElementById("beginner-idea")?.scrollIntoView({ behavior: "auto", block: "center" }); }} />
+        </>}
       </>}
       {step === 1 && <section className="beginner-panel"><button className="beginner-back" disabled={busy} onClick={() => { setIdeaEditing(false); setStep(0); }}><ArrowLeft size={17} />{c.back}</button><h1>{c.detailsTitle}</h1><p className="beginner-panel-subtitle">{c.detailsSubtitle}</p><IdeaReview value={idea} language={language} disabled={busy} editing={ideaEditing} onEditingChange={setIdeaEditing} onCommit={updateReviewedIdea} />
         {routine && <SavedTaskDetails key={routine.id+language} item={routine} applied={detailsApplied} onApply={applySavedDetails} onSaved={item=>{setRoutine(item);setDetailsApplied(false);setAppliedProgress("");}} />}
