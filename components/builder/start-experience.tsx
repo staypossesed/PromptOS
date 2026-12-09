@@ -33,6 +33,12 @@ import type { PromptContext, PromptScore } from "@/types/prompt";
 import { track } from "@/lib/analytics";
 import { nextTaskMetric, type TaskMetric } from "@/lib/task-metrics";
 
+const focusedStart = {
+  en: { title: "What do you want AI to help with?", subtitle: "Describe your task. We’ll turn it into a prompt you can use.", label: "Your task", placeholder: "Help me write a follow-up email to a client.", action: "Next: add details", examples: "See examples" },
+  ru: { title: "С чем вам помочь?", subtitle: "Опишите задачу. Umprompt превратит её в готовый запрос для ИИ.", label: "Ваша задача", placeholder: "Помоги написать клиенту, который ещё не ответил.", action: "Дальше: уточнить задачу", examples: "Посмотреть примеры" },
+  es: { title: "¿En qué quieres que te ayude la IA?", subtitle: "Describe tu tarea y la convertiremos en una instrucción lista para usar.", label: "Tu tarea", placeholder: "Ayúdame a escribir un correo de seguimiento a un cliente.", action: "Siguiente: añadir detalles", examples: "Ver ejemplos" },
+} satisfies Record<AppLanguage, { title: string; subtitle: string; label: string; placeholder: string; action: string; examples: string }>;
+
 const icons = [BookOpen, Mail, CalendarDays, Lightbulb, BriefcaseBusiness, Sparkles];
 export function StartExperience({ campaign }: {campaign?: "email"} = {}) {
   const { language, setLanguage } = useTranslations(); const c = beginnerCopy(language); const router = useRouter();
@@ -215,6 +221,7 @@ export function StartExperience({ campaign }: {campaign?: "email"} = {}) {
   }
   function applySavedDetails(){if(routine?.kind!=="playbook")return;const settings=routine.payload.routine;const previous=beginnerQuestions(routine.payload.idea,settings?.language??language);const current=beginnerQuestions(idea,language);setAnswers(Object.fromEntries(Object.entries(settings?.answers??{}).map(([id,value])=>{const index=previous.find(q=>q.id===id)?.options.indexOf(value)??-1;return[id,index>=0?current.find(q=>q.id===id)?.options[index]??value:value];})));setExtra(settings?.extra??"");setAppliedProgress(settings?.progress??"");setDetailsApplied(true);}
   function nextTask(value:string){if(!result)return;if(!result.saved&&!window.confirm(d.replace))return;setIdea(value);setAnswers({});setCustom({});setExtra("");setResult(null);setStep(1);setScore(null);setMetric(null);setOutcome(null);setProfile(null);setRoutine(null);setDetailsApplied(false);setAppliedProgress("");setCopied(false);setEditing(false);setError("");router.replace("/builder");}
+  const firstTask = campaign ? null : focusedStart[language];
   return <div className="beginner-shell">
     <header className="beginner-header"><Link href="/?fresh=1" prefetch={false} aria-label="Umprompt" title={c.next} onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); reset(); }}><Logo size={46} className="beginner-brand" /></Link><nav className="beginner-nav" aria-label={c.language}>
       <label className="beginner-language"><Globe size={17} aria-hidden="true" /><span className="sr-only">{c.language}</span><select aria-label={c.language} disabled={busy} value={language} onChange={(e) => setLanguage(e.target.value as AppLanguage)}>{(["en", "ru", "es"] as const).map((lang) => <option key={lang} value={lang}>{languageLabels[lang]}</option>)}</select></label>
@@ -225,21 +232,21 @@ export function StartExperience({ campaign }: {campaign?: "email"} = {}) {
       {sourceLoading && <p role="status">{d.loading}</p>}{sourceError && <div role="alert" className="beginner-error"><p>{d.loadError}</p><button className="beginner-secondary" onClick={()=>{sourceLoaded.current="";setSourceRetry(n=>n+1);}}>{d.retry}</button><Link href="/dashboard">{d.back}</Link></div>}
       {!sourceLoading&&!sourceError&&(sourceId||routineId)&&authReady&&!userId&&<div className="daily-memory"><p>{d.signin}</p><button className="beginner-primary" onClick={signIn}>{c.signIn}</button></div>}
       {!sourceLoading&&!sourceError&&(!(sourceId||routineId)||!!userId)&&<>
-      {step === 0 && <><section className="beginner-hero"><div className="beginner-intro"><p className="beginner-eyebrow"><Sparkles size={16} />{c.eyebrow}</p><h1>{campaign ? ec.emailTitle : c.title}</h1><p className="beginner-subtitle">{campaign ? ec.emailSubtitle : c.subtitle}</p>
+      {step === 0 && <><section className={firstTask ? "beginner-hero beginner-hero-focused" : "beginner-hero"}><div className="beginner-intro">{!firstTask && <p className="beginner-eyebrow"><Sparkles size={16} />{c.eyebrow}</p>}<h1>{firstTask?.title ?? ec.emailTitle}</h1><p className="beginner-subtitle">{firstTask?.subtitle ?? ec.emailSubtitle}</p>
         <form className="beginner-composer" onSubmit={(e) => { e.preventDefault(); begin(); }}>
-          <label htmlFor="beginner-idea">{c.ideaLabel}</label>
+          <label htmlFor="beginner-idea">{firstTask?.label ?? c.ideaLabel}</label>
           <WritingAssistant id="beginner-idea" value={idea} language={language} owner={userId ?? "guest"}
             onChange={value => { setIdea(value); setAnswers({}); setCustom({}); setError(""); }}
-            onFocusChange={setInputFocused} placeholder={c.placeholder}>
-            <IdeaPlaceholder key={language} active={!idea && !inputFocused} examples={campaign ? [c.tasks[1].idea] : c.tasks.map((task) => task.idea).filter(Boolean)} pauseLabel={composerCopy(language).pauseExamples} resumeLabel={composerCopy(language).resumeExamples} />
+            onFocusChange={setInputFocused} placeholder={firstTask?.placeholder ?? c.placeholder}>
+            {!firstTask && <IdeaPlaceholder key={language} active={!idea && !inputFocused} examples={[c.tasks[1].idea]} pauseLabel={composerCopy(language).pauseExamples} resumeLabel={composerCopy(language).resumeExamples} />}
           </WritingAssistant>
-          <p className="beginner-reassurance"><Sparkles size={15} />{c.reassurance}</p>
+          {!firstTask && <p className="beginner-reassurance"><Sparkles size={15} />{c.reassurance}</p>}
           {/* Keep focus until click: hiding a suggestion on pointer-down otherwise moves Continue before pointer-up. */}
-          <button className="beginner-primary" type="submit" aria-busy={continuing} onPointerDown={event => event.preventDefault()} disabled={continuing || !canExpandIdea(idea)}>{c.continue}{continuing ? <Loader2 className="animate-spin" size={19} /> : <ArrowRight size={19} />}</button><p className="beginner-next-step">{ec.next}</p>
+          <button className="beginner-primary" type="submit" aria-busy={continuing} onPointerDown={event => event.preventDefault()} disabled={continuing || !canExpandIdea(idea)}>{firstTask?.action ?? c.continue}{continuing ? <Loader2 className="animate-spin" size={19} /> : <ArrowRight size={19} />}</button>{!firstTask && <p className="beginner-next-step">{ec.next}</p>}
         </form>
-        <p className="beginner-provider beginner-clarify-disclosure">{qc.notice}</p><div className="beginner-below"><p><ShieldCheck size={15} />{c.free}</p><button type="button" onClick={() => ideas.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })}>{c.browse}<ArrowRight size={15} /></button></div>
+        <p className="beginner-provider beginner-clarify-disclosure">{qc.notice}</p><div className="beginner-below"><p><ShieldCheck size={15} />{c.free}</p><button type="button" onClick={() => { ideas.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); ideas.current?.focus({ preventScroll: true }); }}>{firstTask?.examples ?? c.browse}<ArrowRight size={15} /></button></div>
       </div><aside className="beginner-preview" aria-label={c.previewLabel}><p className="beginner-preview-label">{c.previewLabel}</p><StudyIllustration /><p className="beginner-preview-from">{preview ? preview.idea : c.previewFrom}</p><div className="beginner-preview-line"><ArrowRight size={20} /></div><div className="beginner-preview-to"><span className="beginner-check"><Check size={18} /></span><h2>{preview ? ec.prompt : c.previewTo}</h2><p>{preview ? preview.prompt : c.previewDetails}</p></div><button type="button" onClick={() => pick(c.tasks[campaign ? 1 : 0].idea)}>{c.useIdea}<ArrowRight size={17} /></button><small>{preview ? ec.sampleNote : c.previewNote}</small></aside></section>
-        <section ref={ideas} className="beginner-ideas"><div className="beginner-section-heading"><div><h2>{c.ideasTitle}</h2><p>{c.ideasSubtitle}</p></div><Sparkles size={23} aria-hidden="true" /></div><div className="beginner-task-grid">{c.tasks.map((task, i) => { const Icon = icons[i]; return <button type="button" className={"beginner-task beginner-task-" + i} key={task.id} onClick={() => pick(task.idea)}><span className="beginner-task-icon"><Icon size={23} /></span><h3>{task.title}</h3><p>{task.description}</p><span className="beginner-task-arrow"><ArrowRight size={18} /></span></button>; })}</div></section>
+        <section ref={ideas} className="beginner-ideas" tabIndex={-1} aria-labelledby="beginner-ideas-title"><div className="beginner-section-heading"><div><h2 id="beginner-ideas-title">{c.ideasTitle}</h2><p>{c.ideasSubtitle}</p></div><Sparkles size={23} aria-hidden="true" /></div><div className="beginner-task-grid">{c.tasks.map((task, i) => { const Icon = icons[i]; return <button type="button" className={"beginner-task beginner-task-" + i} key={task.id} onClick={() => pick(task.idea)}><span className="beginner-task-icon"><Icon size={23} /></span><h3>{task.title}</h3><p>{task.description}</p><span className="beginner-task-arrow"><ArrowRight size={18} /></span></button>; })}</div></section>
         <Examples language={language} onTry={pick}/><FounderNote language={language}/>
         <LandingGuide language={language} onStart={() => { document.getElementById("beginner-idea")?.focus(); document.getElementById("beginner-idea")?.scrollIntoView({ behavior: "auto", block: "center" }); }} />
       </>}
