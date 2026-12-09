@@ -34,10 +34,28 @@ import { track } from "@/lib/analytics";
 import { nextTaskMetric, type TaskMetric } from "@/lib/task-metrics";
 
 const focusedStart = {
-  en: { title: "What do you want AI to help with?", subtitle: "Describe your task. We’ll turn it into a prompt you can use.", label: "Your task", placeholder: "Help me write a follow-up email to a client.", action: "Next: add details", examples: "See examples" },
-  ru: { title: "С чем вам помочь?", subtitle: "Опишите задачу. Umprompt превратит её в готовый запрос для ИИ.", label: "Ваша задача", placeholder: "Помоги написать клиенту, который ещё не ответил.", action: "Дальше: уточнить задачу", examples: "Посмотреть примеры" },
-  es: { title: "¿En qué quieres que te ayude la IA?", subtitle: "Describe tu tarea y la convertiremos en una instrucción lista para usar.", label: "Tu tarea", placeholder: "Ayúdame a escribir un correo de seguimiento a un cliente.", action: "Siguiente: añadir detalles", examples: "Ver ejemplos" },
-} satisfies Record<AppLanguage, { title: string; subtitle: string; label: string; placeholder: string; action: string; examples: string }>;
+  en: {
+    title: "Turn a rough idea into a prompt you can use",
+    subtitle: "Describe the task in your own words. Umprompt helps you add the details an AI assistant needs.",
+    label: "Your task", placeholder: "What are you trying to get done?", action: "Next: add details", examples: "See other tasks",
+    example: { title: "A follow-up email, before and after", beforeLabel: "What you type", afterLabel: "Example prompt", input: "Help me follow up with a client who hasn’t replied.", output: "Write a follow-up under 80 words. Mention my last email without sounding impatient. Ask if they’d rather reply by email or pick a time for a quick call.", use: "Try this example" },
+  },
+  ru: {
+    title: "Превратите черновую идею в понятный запрос для ИИ",
+    subtitle: "Опишите задачу своими словами. Umprompt поможет уточнить детали, которые нужны ИИ.",
+    label: "Ваша задача", placeholder: "Что вы хотите сделать?", action: "Дальше: уточнить задачу", examples: "Посмотреть другие задачи",
+    example: { title: "Письмо клиенту: до и после", beforeLabel: "Что вы пишете", afterLabel: "Пример запроса для ИИ", input: "Помоги написать клиенту, который ещё не ответил.", output: "Напиши письмо до 80 слов. Напомни о предыдущем письме без давления. Спроси, удобнее ли клиенту ответить по почте или выбрать время для короткого звонка.", use: "Попробовать на примере" },
+  },
+  es: {
+    title: "Convierte una idea en una instrucción que puedas usar",
+    subtitle: "Describe la tarea con tus propias palabras. Umprompt te ayuda a añadir los detalles que necesita la IA.",
+    label: "Tu tarea", placeholder: "¿Qué quieres hacer?", action: "Siguiente: añadir detalles", examples: "Ver otras tareas",
+    example: { title: "Un correo de seguimiento, antes y después", beforeLabel: "Lo que escribes", afterLabel: "Ejemplo de instrucción", input: "Ayúdame a escribirle a un cliente que aún no ha respondido.", output: "Escribe un seguimiento de menos de 80 palabras. Menciona mi correo anterior sin presionar. Pregunta si prefiere responder por correo o elegir una hora para una llamada breve.", use: "Probar este ejemplo" },
+  },
+} satisfies Record<AppLanguage, {
+  title: string; subtitle: string; label: string; placeholder: string; action: string; examples: string;
+  example: { title: string; beforeLabel: string; afterLabel: string; input: string; output: string; use: string };
+}>;
 
 const icons = [BookOpen, Mail, CalendarDays, Lightbulb, BriefcaseBusiness, Sparkles];
 export function StartExperience({ campaign }: {campaign?: "email"} = {}) {
@@ -245,9 +263,22 @@ export function StartExperience({ campaign }: {campaign?: "email"} = {}) {
           <button className="beginner-primary" type="submit" aria-busy={continuing} onPointerDown={event => event.preventDefault()} disabled={continuing || !canExpandIdea(idea)}>{firstTask?.action ?? c.continue}{continuing ? <Loader2 className="animate-spin" size={19} /> : <ArrowRight size={19} />}</button>{!firstTask && <p className="beginner-next-step">{ec.next}</p>}
         </form>
         <p className="beginner-provider beginner-clarify-disclosure">{qc.notice}</p><div className="beginner-below"><p><ShieldCheck size={15} />{c.free}</p><button type="button" onClick={() => { ideas.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); ideas.current?.focus({ preventScroll: true }); }}>{firstTask?.examples ?? c.browse}<ArrowRight size={15} /></button></div>
-      </div><aside className="beginner-preview" aria-label={c.previewLabel}><p className="beginner-preview-label">{c.previewLabel}</p><StudyIllustration /><p className="beginner-preview-from">{preview ? preview.idea : c.previewFrom}</p><div className="beginner-preview-line"><ArrowRight size={20} /></div><div className="beginner-preview-to"><span className="beginner-check"><Check size={18} /></span><h2>{preview ? ec.prompt : c.previewTo}</h2><p>{preview ? preview.prompt : c.previewDetails}</p></div><button type="button" onClick={() => pick(c.tasks[campaign ? 1 : 0].idea)}>{c.useIdea}<ArrowRight size={17} /></button><small>{preview ? ec.sampleNote : c.previewNote}</small></aside></section>
+      </div>{firstTask ? (
+        <aside className="first-task-example" aria-labelledby="first-task-example-title">
+          <h2 id="first-task-example-title">{firstTask.example.title}</h2>
+          <dl>
+            <div><dt>{firstTask.example.beforeLabel}</dt><dd>{firstTask.example.input}</dd></div>
+            <div><dt>{firstTask.example.afterLabel}</dt><dd>{firstTask.example.output}</dd></div>
+          </dl>
+          <button type="button" disabled={!!idea.trim()} onClick={() => {
+            if (idea.trim()) return;
+            setIdea(firstTask.example.input); setAnswers({}); setCustom({}); setError("");
+            document.getElementById("beginner-idea")?.focus();
+          }}>{firstTask.example.use}<ArrowRight size={16} aria-hidden="true" /></button>
+        </aside>
+      ) : <aside className="beginner-preview" aria-label={c.previewLabel}><p className="beginner-preview-label">{c.previewLabel}</p><StudyIllustration /><p className="beginner-preview-from">{preview ? preview.idea : c.previewFrom}</p><div className="beginner-preview-line"><ArrowRight size={20} /></div><div className="beginner-preview-to"><span className="beginner-check"><Check size={18} /></span><h2>{preview ? ec.prompt : c.previewTo}</h2><p>{preview ? preview.prompt : c.previewDetails}</p></div><button type="button" onClick={() => pick(c.tasks[campaign ? 1 : 0].idea)}>{c.useIdea}<ArrowRight size={17} /></button><small>{preview ? ec.sampleNote : c.previewNote}</small></aside>}</section>
         <section ref={ideas} className="beginner-ideas" tabIndex={-1} aria-labelledby="beginner-ideas-title"><div className="beginner-section-heading"><div><h2 id="beginner-ideas-title">{c.ideasTitle}</h2><p>{c.ideasSubtitle}</p></div><Sparkles size={23} aria-hidden="true" /></div><div className="beginner-task-grid">{c.tasks.map((task, i) => { const Icon = icons[i]; return <button type="button" className={"beginner-task beginner-task-" + i} key={task.id} onClick={() => pick(task.idea)}><span className="beginner-task-icon"><Icon size={23} /></span><h3>{task.title}</h3><p>{task.description}</p><span className="beginner-task-arrow"><ArrowRight size={18} /></span></button>; })}</div></section>
-        <Examples language={language} onTry={pick}/><FounderNote language={language}/>
+        {!firstTask && <Examples language={language} onTry={pick}/>}<FounderNote language={language}/>
         <LandingGuide language={language} onStart={() => { document.getElementById("beginner-idea")?.focus(); document.getElementById("beginner-idea")?.scrollIntoView({ behavior: "auto", block: "center" }); }} />
       </>}
       {step === 1 && <section className="beginner-panel"><button className="beginner-back" disabled={busy} onClick={() => { setIdeaEditing(false); setStep(0); }}><ArrowLeft size={17} />{c.back}</button><h1>{c.detailsTitle}</h1><p className="beginner-panel-subtitle">{c.detailsSubtitle}</p><IdeaReview value={idea} language={language} disabled={busy} editing={ideaEditing} onEditingChange={setIdeaEditing} onCommit={updateReviewedIdea} />
