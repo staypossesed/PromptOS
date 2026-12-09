@@ -424,20 +424,21 @@
 @media(max-width:600px){ .example-journey {grid-template-columns:1fr;} }
 @media(max-width:600px){ .public-header {flex-wrap:wrap;} .public-header .beginner-nav {width:100%;justify-content:space-between;} .public-header .beginner-nav > a {font-size:14px;} }
 
-/* Put the task ahead of promotional examples in the general first-run flow. */
-.beginner-hero-focused {
-  grid-template-columns: minmax(0, 620px);
-  justify-content: center;
-  align-items: start;
-  gap: 40px;
-}
-.beginner-hero-focused .beginner-intro h1 { font-size: clamp(35px, 5.5vw, 54px); max-width: 100%; }
+/* Keep the task form primary, with a single supporting example. */
+.beginner-hero-focused { align-items: start; gap: clamp(24px, 5vw, 64px); }
+.beginner-hero-focused .beginner-intro h1 { font-size: clamp(33px, 4.4vw, 55px); max-width: 100%; }
 .beginner-hero-focused .beginner-subtitle { margin: 12px 0 20px; font-size: 16px; }
 .beginner-hero-focused .beginner-composer > .beginner-primary { margin-top: 12px; }
-.beginner-hero-focused .beginner-preview { padding: 20px; border-radius: 18px; transform: none; }
-.beginner-hero-focused .beginner-preview .beginner-illustration { display: none; }
-.beginner-hero-focused .beginner-preview-from { margin-top: 10px; }
 .beginner-hero-focused .beginner-below { margin-top: 8px; }
+.first-task-example { margin-top: clamp(28px, 9vw, 132px); padding: 18px 20px; border: 1px solid #d9dfd2; border-radius: 16px; color: #334a3c; background: #f1f2e9; }
+.first-task-example h2 { font-size: 18px; font-weight: 650; line-height: 1.35; }
+.first-task-example dl { display: grid; gap: 10px; margin-top: 12px; }
+.first-task-example dl > div { min-width: 0; padding: 9px 10px; border-left: 2px solid #adbaaa; }
+.first-task-example dl > div:last-child { border-color: #54745e; background: #fcfdf8; border-radius: 0 8px 8px 0; }
+.first-task-example dt { font-size: 12px; font-weight: 700; color: #465d4d; }
+.first-task-example dd { font-size: 14px; line-height: 1.55; margin: 4px 0 0; }
+.first-task-example button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; font-size: 14px; font-weight: 600; }
+@media (max-width: 800px) { .first-task-example { margin-top: 0; } }
 @media (max-width: 520px) {
   .beginner-hero-focused .beginner-composer { padding: 15px; }
   .beginner-hero-focused .beginner-composer textarea { min-height: 96px; }
