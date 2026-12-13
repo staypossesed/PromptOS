@@ -4,6 +4,7 @@ import { GeistMono } from "geist/font/mono";
 // Self-hosted via @fontsource-variable — no external network request at build time
 import "@fontsource-variable/bricolage-grotesque";
 import "./globals.css";
+import "./motion.css";
 import { cookies, headers } from "next/headers";
 import { PostHogProvider } from "@/components/providers/posthog-provider";
 import { MotionProvider } from "@/components/providers/motion-provider";
@@ -20,6 +21,21 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
+
+// Fine contour lines in the page margins. The center stays clear for reading.
+function MarginDrawing() {
+  return <div className="um-margins" aria-hidden="true">
+    {["left","right"].map(side => <svg key={side} viewBox="0 0 180 680" preserveAspectRatio="none" fill="none" focusable="false">
+      <g stroke="currentColor" strokeWidth="1.15">
+        {Array.from({length: 9}, (_,i) => {
+          const d = `M-12 ${70+i*13} C${160-i*7} ${165+i*9} ${12+i*3} 235 ${54+i*4} 324 S${182-i*7} ${465+i*12} -20 ${595+i*7}`;
+          return <path key={i} d={d} vectorEffect="non-scaling-stroke" />;
+        })}
+      </g>
+      <path className="um-ink" pathLength="1" stroke="#bf8052" strokeLinecap="round" strokeWidth="2.6" d="M-12 96 C146 183 18 235 62 324 S168 489 -20 609"/>
+    </svg>)}
+  </div>;
+}
 
 export default async function RootLayout({
   children,
@@ -38,6 +54,7 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body className="bg-paper antialiased text-ink-900 min-h-screen">
+        <MarginDrawing />
         <PostHogProvider>
           <MotionProvider><LanguageProvider initialLanguage={lang}>{children}</LanguageProvider></MotionProvider>
         </PostHogProvider>
