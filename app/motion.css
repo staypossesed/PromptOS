@@ -1,0 +1,61 @@
+/* Pen strokes and paper. No pointer tracking or persistent animation loops. */
+.um-margins {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  overflow: hidden; color: #416c52; user-select: none;
+}
+.um-margins svg {
+  position: absolute; left: 0; top: 13%; height: 81%;
+  width: clamp(38px,calc((100vw - 1168px)/2),216px);
+  opacity: .22; mask-image: linear-gradient(90deg,black 0%,#0009 58%,transparent);
+}
+.um-margins svg+svg { left:auto;right:0;top:-7%;transform:rotate(180deg); }
+.um-ink {stroke-dasharray:.075 .925;stroke-dashoffset:-.38;}
+@media(max-width:1240px) {
+  .um-margins svg {width:32px;opacity:.14;}
+}
+@media(max-width:720px) {
+  .um-margins svg {width:18px;height:56%;opacity:.13;}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .um-margins g {animation:um-paper 1s ease-out both;}
+  .um-ink {animation:um-pen 2.8s cubic-bezier(.3,.1,.25,1) both;}
+  .um-margins svg+svg .um-ink {animation-delay:.28s;}
+  body:has(textarea:focus) .um-ink {animation:um-writing 1.2s ease-out both;}
+  .beginner-illustration .um-checks {stroke-dasharray:1;animation:um-check .92s .32s ease-in-out backwards;}
+  .beginner-illustration .um-star {transform-origin:265px 60px;animation:um-twinkle .86s 1s both;}
+  .beginner-illustration .um-leaves {transform-origin:53px 174px;transition:transform .55s ease;}
+  .beginner-preview:is(:hover,:focus-within) .um-leaves {transform:rotate(-7deg);}
+  .beginner-preview:is(:hover,:focus-within) .um-star {animation:um-turn .78s ease both;}
+  .beginner-preview:is(:hover,:focus-within) .um-checks {animation:um-redraw .7s ease;}
+  .beginner-composer {transition:border-color .25s ease,box-shadow .25s ease;}
+  .beginner-composer:focus-within {border-color:#8eaa90;box-shadow:0 0 0 4px #92ad7f20,0 14px 35px #253d2410;}
+  .beginner-primary, .beginner-secondary, .beginner-signin, .beginner-task, button[aria-pressed] {
+    transition:translate .21s ease,background-color .21s ease,box-shadow .25s ease,border-color .22s ease;
+  }
+  .beginner-primary > svg,.beginner-signin > svg,.beginner-task-icon,.beginner-task-arrow,
+  button[aria-pressed] img,.beginner-brand img {transition:translate .25s ease,rotate .32s ease,scale .25s ease;}
+  button[aria-pressed=true] img {animation:um-stamp .36s ease-out;}
+  .beginner-result-heading,.beginner-composer textarea[readonly],.landing-faq details[open] p {
+    animation:um-lift .28s ease-out;
+  }
+  :where(button:not(:disabled),a.beginner-primary,a.beginner-signin):active {scale:.982;}
+  @media(hover:hover) and (pointer:fine) {
+    .beginner-primary:hover:not(:disabled) {box-shadow:0 6px 14px #19472f24;}
+    :is(.beginner-primary,.beginner-signin):hover .lucide-arrow-right,
+    .beginner-task:hover .beginner-task-arrow {translate:3px 0;}
+    .beginner-task:hover .beginner-task-icon {rotate:-6deg;scale:1.07;}
+    button[aria-pressed]:not(:disabled):hover img {translate:0 -2px;}
+    .beginner-brand:hover img {rotate:-8deg;scale:1.05;}
+    :where(button:not(:disabled)):hover > svg:not(.animate-spin):only-child {scale:1.07;}
+  }
+}
+@keyframes um-paper {from{opacity:0}to{opacity:1}}
+@keyframes um-pen {from{stroke-dashoffset:.08}to{stroke-dashoffset:-.38}}
+@keyframes um-writing {from{stroke-dashoffset:-.38}to{stroke-dashoffset:-.82}}
+@keyframes um-check {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes um-redraw {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes um-turn {from{transform:rotate(0)}to{transform:rotate(90deg)}}
+@keyframes um-twinkle {0%{transform:scale(.6) rotate(-30deg)}65%{transform:scale(1.14) rotate(4deg)}100%{transform:scale(1)}}
+@keyframes um-stamp {0%{scale:.88}60%{scale:1.1}100%{scale:1}}
+@keyframes um-lift {from{opacity:.6;translate:0 5px}to{opacity:1;translate:0 0}}
+@media print {.um-margins{display:none}}
