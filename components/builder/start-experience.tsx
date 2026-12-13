@@ -273,7 +273,7 @@ export function StartExperience({ campaign }: {campaign?: "email"} = {}) {
       </section>}
       {error && <div role="alert" className="beginner-error"><p>{error}</p>{limited && <button className="beginner-secondary" onClick={signIn}>{c.signIn}<ArrowRight size={17} /></button>}{weeklyLimited && <Link className="beginner-secondary" href="/plan?returnTo=%2F%3Fresume%3Dcheckout" onClick={(e) => { if (!preserve()) e.preventDefault(); }}>{c.plans}<ArrowRight size={17} /></Link>}</div>}
       </>}
-      </div></main><footer className="beginner-footer"><p>{c.footer}</p><nav><Link href="/help">{c.help}</Link><Link href="/privacy">{c.privacy}</Link><Link href="/terms">{c.terms}</Link></nav></footer>
+      </div></main><footer className="beginner-footer"><p>{c.footer}</p><nav style={{flexWrap:"wrap"}}><Link href="/prompts">{language==="ru"?"Промпты":language==="es"?"Plantillas":"Prompt library"}</Link><Link href="/help">{c.help}</Link><Link href="/privacy">{c.privacy}</Link><Link href="/terms">{c.terms}</Link></nav></footer>
   </div>;
 }
 function StudyIllustration() {
