@@ -1,0 +1,5 @@
+import Generator from "@/components/target-generator";
+import {Logo} from "@/components/brand/logo";
+import Link from "next/link";
+export const metadata={title:"Codex Prompt Generator | Umprompt",description:"Write a repository task with acceptance criteria and test commands."};
+export default function Page(){return <div className="beginner-shell"><header className="beginner-header" style={{flexWrap:"wrap"}}><Link href="/" aria-label="Umprompt home"><Logo size={46} className="beginner-brand"/></Link><Link href="/developers.html">For developers</Link></header><main className="beginner-main"><div className="beginner-intro"><h1>Codex prompt generator</h1><p className="beginner-subtitle">Write a repository task with acceptance criteria and test commands.</p></div><Generator initial={4}/></main></div>}
