@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import styles from "./developer-entry.module.css";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { ArrowRight, ArrowLeft, BookOpen, Mail, CalendarDays, Lightbulb, BriefcaseBusiness, Sparkles, Check, Copy, PenLine, Save, Globe, Loader2, ShieldCheck } from "lucide-react";
@@ -216,11 +217,24 @@ export function StartExperience({ campaign }: {campaign?: "email"} = {}) {
   function applySavedDetails(){if(routine?.kind!=="playbook")return;const settings=routine.payload.routine;const previous=beginnerQuestions(routine.payload.idea,settings?.language??language);const current=beginnerQuestions(idea,language);setAnswers(Object.fromEntries(Object.entries(settings?.answers??{}).map(([id,value])=>{const index=previous.find(q=>q.id===id)?.options.indexOf(value)??-1;return[id,index>=0?current.find(q=>q.id===id)?.options[index]??value:value];})));setExtra(settings?.extra??"");setAppliedProgress(settings?.progress??"");setDetailsApplied(true);}
   function nextTask(value:string){if(!result)return;if(!result.saved&&!window.confirm(d.replace))return;setIdea(value);setAnswers({});setCustom({});setExtra("");setResult(null);setStep(1);setScore(null);setMetric(null);setOutcome(null);setProfile(null);setRoutine(null);setDetailsApplied(false);setAppliedProgress("");setCopied(false);setEditing(false);setError("");router.replace("/builder");}
   return <div className="beginner-shell">
-    <header className="beginner-header" style={{flexWrap:"wrap"}}><Link href="/?fresh=1" prefetch={false} aria-label="Umprompt" title={c.next} onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); reset(); }}><Logo size={46} className="beginner-brand" /></Link><nav className="beginner-nav" aria-label={c.language}>
-      <Link href="/developers.html" className="hidden lg:inline-flex items-center gap-2 font-medium hover:underline" onClick={e=>{if(busy||!preserve())e.preventDefault()}}><span aria-hidden="true">&lt;/&gt;</span>{language==="ru"?"Для разработчиков":language==="es"?"Para desarrolladores":"For developers"}</Link>
+    <header className={`beginner-header ${styles.header}`}><Link href="/?fresh=1" prefetch={false} aria-label="Umprompt" title={c.next} onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); reset(); }}><Logo size={46} className="beginner-brand" /></Link><nav className="beginner-nav" aria-label={c.language}>
+      <Link href="/developers.html" className={styles.entry} onClick={event => {
+        if (busy || ((idea || result) && !preserve())) event.preventDefault();
+      }}>
+        <span className={styles.terminal} aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 5.5 8.5 10 4 14.5" />
+            <path className={styles.cursor} d="M10.5 14.5H16" />
+          </svg>
+        </span>
+        {language === "ru" ? "Для разработчиков" : language === "es" ? "Para desarrolladores" : "For developers"}
+        <svg className={styles.arrow} aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3.5 12.5 12 4M4.5 4H12v7.5" />
+        </svg>
+      </Link>
       <label className="beginner-language"><Globe size={17} aria-hidden="true" /><span className="sr-only">{c.language}</span><select aria-label={c.language} disabled={busy} value={language} onChange={(e) => setLanguage(e.target.value as AppLanguage)}>{(["en", "ru", "es"] as const).map((lang) => <option key={lang} value={lang}>{languageLabels[lang]}</option>)}</select></label>
       <Link className="beginner-nav-plans" href="/plan?returnTo=%2F%3Fresume%3Dcheckout" onClick={(e) => { if (!preserve()) e.preventDefault(); }}>{c.plans}</Link>{userId ? <Link className="beginner-signin" href="/dashboard">{c.workspace}<ArrowRight size={16} /></Link> : <button className="beginner-signin" onClick={signIn}>{c.signIn}<ArrowRight size={16} /></button>}
-    </nav><Link href="/developers.html" className="lg:hidden flex w-full items-center justify-center gap-2 rounded-xl bg-[#edf0e6] py-2 text-sm font-medium" onClick={e=>{if(busy||!preserve())e.preventDefault()}}><span aria-hidden="true">&lt;/&gt;</span>{language==="ru"?"Для разработчиков":language==="es"?"Para desarrolladores":"For developers"}<ArrowRight size={15}/></Link></header>
+    </nav></header>
     <main className="beginner-main">{step > 0 && <ol className="beginner-steps" aria-label={c.eyebrow}>{c.steps.map((label, i) => <li key={label} aria-current={step === i ? "step" : undefined} data-active={step >= i}><span>{step > i ? <Check size={15} /> : i + 1}</span>{label}</li>)}</ol>}
       <div ref={panel} tabIndex={-1} className="beginner-focus" aria-busy={busy || sourceLoading}>
       {sourceLoading && <p role="status">{d.loading}</p>}{sourceError && <div role="alert" className="beginner-error"><p>{d.loadError}</p><button className="beginner-secondary" onClick={()=>{sourceLoaded.current="";setSourceRetry(n=>n+1);}}>{d.retry}</button><Link href="/dashboard">{d.back}</Link></div>}
