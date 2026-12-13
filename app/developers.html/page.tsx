@@ -38,7 +38,7 @@ return <div className="beginner-shell">
 <main className="beginner-main">
 <div className="beginner-intro"><p className="beginner-eyebrow"><Sparkles size={16}/>Umprompt for developers</p><h1 style={{maxWidth:900}}>One task. A prompt for your tool.</h1><p className="beginner-subtitle" style={{maxWidth:820}}>Tell us what you need. Umprompt writes the instructions for the app you choose.</p></div>
 <Generator/>
-<nav className="flex flex-wrap gap-5 mb-10 text-sm underline"><Link href="/cursor-prompt-generator">Cursor prompts</Link><Link href="/claude-code-prompt-generator">Claude Code prompts</Link><Link href="/codex-prompt-generator">Codex prompts</Link></nav>
+<nav className="flex flex-wrap gap-5 mb-10 text-sm underline"><Link href="/prompts">Browse prompt library</Link><Link href="/cursor-prompt-generator">Cursor prompts</Link><Link href="/claude-code-prompt-generator">Claude Code prompts</Link><Link href="/codex-prompt-generator">Codex prompts</Link></nav>
 <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-16">
 <div className="beginner-intro pt-2">
 <p className="beginner-eyebrow"><Sparkles size={16}/>Interactive examples</p>
