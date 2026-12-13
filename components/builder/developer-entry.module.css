@@ -1,0 +1,71 @@
+/* Shared Umprompt header. Keep navigation usable at high zoom. */
+.header {
+  flex-wrap: wrap;
+  row-gap: 12px;
+}
+.header .entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 7px 14px 7px 8px;
+  color: var(--beginner-green);
+  background: #eaf0e6;
+  border: 1px solid #ccdaca;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -.018em;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.terminal {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #faf8f2;
+  background: var(--beginner-green);
+}
+.arrow { color: #47735e; }
+.entry:hover, .entry:focus-visible {
+  background: #dfeadb;
+  border-color: #9eb9a2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entry { transition: background-color .2s, border-color .2s, box-shadow .2s, transform .15s; }
+  .arrow { transition: transform .22s cubic-bezier(.2,.75,.25,1); }
+  .entry:is(:hover,:focus-visible) {
+    box-shadow: 0 4px 12px #24574612;
+  }
+  .entry:is(:hover,:focus-visible) .arrow { transform: translate(2px,-2px); }
+  .entry:is(:hover,:focus-visible) .cursor { animation: type .75s ease-out 1; }
+  .entry:active { transform: scale(.975); }
+}
+@keyframes type { 0%,45%,100% { opacity: 1; } 22%,70% { opacity: .08; } }
+@media(max-width: 940px) {
+  .header nav {gap: 14px;}
+  .header nav :global(.beginner-nav-plans) {display:none;}
+}
+@media(max-width: 820px) {
+  .header {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 6px;}
+  .header nav {display:contents;}
+  .header nav :global(.beginner-signin) {grid-column:2;grid-row:1;justify-self:end;}
+  .header .entry {grid-column:1;grid-row:2;justify-self:start;}
+  .header nav :global(.beginner-language) {grid-column:2;grid-row:2;justify-self:end;}
+  .header :global(.beginner-brand) > span {font-size:24px;}
+}
+@media(max-width: 440px) {
+  .header .entry {font-size:13px;gap:6px;padding:6px 10px 6px 7px;}
+  .header :global(.beginner-brand) img {width:36px;height:36px;}
+  .header :global(.beginner-brand) > span {font-size:21px;}
+  .header nav :global(.beginner-signin) svg {display:none;}
+}
+@media(max-width: 380px) {
+  .header .arrow {display:none;}
+  .header nav :global(.beginner-language) select {max-width:74px;}
+  .header nav :global(.beginner-language) svg {display:none;}
+  .header nav :global(.beginner-signin) {max-width:110px;white-space:normal;}
+}
