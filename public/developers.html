@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Umprompt — Briefs for coding agents</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f8f3;color:#102e26;margin:0;font:16px/1.55 system-ui,sans-serif}main,header,footer{max-width:1120px;width:92%;margin:auto}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:22px 0;border-bottom:1px solid #cad8d0}strong{font-size:22px;letter-spacing:-1px}strong b{background:#0b624b;color:white;border-radius:10px;padding:4px 10px;margin-right:7px}a{color:#145740;font-weight:650;text-underline-offset:4px}h1{font-size:clamp(38px,5.6vw,70px);line-height:1.04;letter-spacing:-.057em;max-width:900px;margin:42px 0 16px}h1 span{color:#087354}p{margin:10px 0 24px}main>p{font-size:18px;color:#425b50}nav{display:flex;flex-wrap:wrap;gap:7px;margin:26px 0 14px}button,.cta{cursor:pointer;color:inherit;font:600 15px system-ui;padding:12px 17px;border:1px solid #c4d1c6;background:white;border-radius:10px;text-decoration:none}button[aria-pressed=true],.cta{background:#0b624b;color:#fff;border-color:#0b624b}button:hover,.cta:hover{box-shadow:0 0 0 2px #8ad6bb}section{display:grid;grid-template-columns:4fr 6fr;background:white;border-radius:20px;box-shadow:0 6px 25px #243f3110;border:1px solid #d3dfd7;overflow:hidden}article{padding:clamp(18px,3vw,32px)}article+article{background:#102e26;color:#f3fff9;display:flex;flex-direction:column}small{font:600 12px/1.5 monospace;letter-spacing:.1em;color:#227459}article+article small{color:#a6e9bd}h2{font-size:24px;letter-spacing:-.04em;line-height:1.25;margin:12px 0 22px}label{display:flex;gap:10px;border-top:1px solid #e0e7de;padding:12px 0;cursor:pointer}input{accent-color:#077754;width:18px;height:18px;flex:none}#output{white-space:pre-wrap;font:15px/1.6 ui-monospace,monospace;flex:1;margin:16px 0 20px}#copy{background:#bdf6c7;color:#143629;border:0}#status{color:#caf3d9;font-size:14px}.bottom{padding:26px 0}.bottom p{margin:0}footer{border-top:1px solid #cad8d0;padding:18px 0 32px;font-size:13px;color:#50645a}@media(max-width:740px){section{grid-template-columns:1fr}nav button{font-size:13px;padding:10px}h1{margin-top:28px}}
+</style>
+<header><strong><b>u</b>Umprompt</strong><a data-link href="https://www.umprompt.com/">Try your own task ↗</a></header>
+<main><h1>Tell your coding agent<br><span>where to stop.</span></h1>
+<p>Pick a task. Change the requirements. Copy the brief into Cursor, Claude Code or Codex.</p>
+<nav aria-label="Example tasks"><button aria-pressed="true">CSV export</button><button aria-pressed="false">Duplicate orders</button><button aria-pressed="false">API pagination</button></nav>
+<section><article><small>01 / FEATURE REQUEST</small><h2 id="title"></h2><small>CHOOSE YOUR CONSTRAINTS</small><div id="options"></div></article>
+<article><div class="line"><small>02 / YOUR BRIEF</small><small id="count"></small></div><div id="output" tabindex="0" aria-live="polite"></div><div class="line"><button id="copy">Copy brief</button><span role="status" id="status"></span></div></article></section>
+<div class="line bottom"><p><b>Have a different task?</b><br>Describe it in your own words in Umprompt.</p><a class="cta" data-link href="https://www.umprompt.com/">Start a free task →</a></div></main>
+<footer>Handwritten examples. Edits stay in this tab. No code or account needed here.<a href="https://www.umprompt.com/plan">See pricing ↗</a></footer>
+<script>
+const tasks=[
+["Add CSV export to my orders table.","Inspect the existing filters, pagination and permissions. Export only orders the current user is allowed to view. Preserve the active filters and sort order. Escape delimiters, quotes, line breaks and unsafe spreadsheet formulas.",[
+["Export across all pages","Export every matching row across pages. With 30 matches and page size 25, expect the same 30 IDs from either page.","Export the visible page only. With 30 matches and page size 25, expect 25 rows on page one and 5 on page two."],
+["Only include ID, date, status and total","Limit columns to ID, date, status and total. Exclude customer contact details.","Confirm the column list before implementing. Do not include personal information."],
+["Check for missing or extra records","Test exact IDs with an unauthorized row, an excluded status, empty results and a quoted field."]]],
+["Fix duplicate orders on double-click.","Trace the form, API and persistence path. Reproduce a double submission. Preserve legitimate repeat purchases. Do not change prices or the payment provider.",[
+["Protect concurrent retries","Use existing server-side idempotency conventions so concurrent retries of one submission yield one order. If a schema change is needed, ask first.","Report server-side risks before proposing a UI-only fix."],
+["Show a pending state","Disable submit while pending. Restore it on failure and preserve form input."],
+["Test retries and new purchases","Test rapid clicks, a timeout and retry with the same key, and a separate new order with a fresh key."]]],
+["Add pagination to the orders API.","Inspect existing consumers and the orders query. Preserve tenant boundaries, permissions and filters. Stop for confirmation if current clients would break.",[
+["Use cursor pagination","Return a next cursor and hasMore flag. Sort by creation time and a unique ID as tie-breaker.","Use the existing page and offset conventions with a deterministic ordering."],
+["Default to 20, cap at 100","Default to 20 items and reject sizes outside 1–100."],
+["Check page boundaries","Test empty results, invalid parameters and equal timestamps. Check for gaps and duplicates on consecutive pages with a fixed dataset."]]]];
+const el=id=>document.getElementById(id), tabs=[...document.querySelectorAll('nav button')];let selected=0;
+function render(){
+const [title,base,rules]=tasks[selected],checks=[...el('options').querySelectorAll('input')];
+el('output').textContent=[title,base,...rules.map((r,i)=>checks[i].checked?r[1]:r[2]),'Run relevant tests and report failures. Stop after the requested change. Ask before adding dependencies or editing unrelated code.'].filter(Boolean).join('\n\n');
+el('count').textContent=el('output').textContent.split(/\s+/).length+' WORDS';el('status').textContent='';
+}
+function choose(i){selected=i;tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));el('title').textContent=tasks[i][0];el('options').replaceChildren();for(const [name] of tasks[i][2]){let label=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.checked=true;box.onchange=render;label.append(box,name);el('options').append(label)}render()}
+tabs.forEach((b,i)=>b.onclick=()=>choose(i));choose(0);
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('output').textContent);el('status').textContent='Copied. Paste into your coding agent.'}catch{let range=document.createRange();range.selectNodeContents(el('output'));let s=window.getSelection();s.removeAllRanges();s.addRange(range);el('status').textContent='Selected. Use Ctrl+C or ⌘C.'}};
+const src=new URLSearchParams(location.search).get('utm_source');for(let a of document.querySelectorAll('[data-link]')){let u=new URL(a.href);u.searchParams.set('utm_source',['reddit','linkedin','partner','email'].includes(src)?src:'developer_demo');u.searchParams.set('utm_campaign','first10');u.searchParams.set('utm_medium','organic');a.href=u.href}
+</script></html>
