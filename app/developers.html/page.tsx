@@ -1,4 +1,5 @@
 "use client";
+import Generator from "@/components/target-generator";
 import {useState,useRef,useEffect} from "react";
 import Link from "next/link";
 import {Logo} from "@/components/brand/logo";
@@ -35,10 +36,13 @@ return <div className="beginner-shell">
 <header className="beginner-header"><Link href="/" aria-label="Umprompt home"><Logo size={46} className="beginner-brand"/></Link>
 <nav className="beginner-nav"><Link className="beginner-nav-plans" href="/plan">Pricing</Link><Link className="beginner-signin" href={href}>Open Umprompt <ArrowRight size={16}/></Link></nav></header>
 <main className="beginner-main">
+<div className="beginner-intro"><p className="beginner-eyebrow"><Sparkles size={16}/>Umprompt for developers</p><h1 style={{maxWidth:900}}>One task. A prompt for your tool.</h1><p className="beginner-subtitle" style={{maxWidth:820}}>Tell us what you need. Umprompt writes the instructions for the app you choose.</p></div>
+<Generator/>
+<nav className="flex flex-wrap gap-5 mb-10 text-sm underline"><Link href="/cursor-prompt-generator">Cursor prompts</Link><Link href="/claude-code-prompt-generator">Claude Code prompts</Link><Link href="/codex-prompt-generator">Codex prompts</Link></nav>
 <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-16">
 <div className="beginner-intro pt-2">
-<p className="beginner-eyebrow"><Sparkles size={16}/>For developers</p>
-<h1>Give your coding agent a clear task.</h1>
+<p className="beginner-eyebrow"><Sparkles size={16}/>Interactive examples</p>
+<h2 className="text-3xl font-semibold">Try a free example</h2>
 <p className="beginner-subtitle">Pick an example and adjust the requirements. Copy the finished prompt into Cursor, Claude Code or Codex.</p>
 <div role="group" aria-label="Example tasks" className="flex flex-wrap gap-2 mb-5">{labels.map((label,i)=><button type="button" key={label} aria-pressed={idx===i} onClick={()=>{setIdx(i);setFlags([true,true,true]);setStatus("")}} className={"rounded-full px-4 py-2 text-sm font-medium border "+(idx===i?"bg-[#245746] text-white border-[#245746]":"bg-white border-[#d9dfd2] hover:bg-[#eef2e9]")}>{label}</button>)}</div>
 <div className="rounded-2xl bg-[#edf0e6] p-5"><h2 className="text-xl font-semibold mb-3">{title}</h2>
