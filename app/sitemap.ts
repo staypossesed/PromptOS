@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import { origin, publicPaths } from "@/lib/public-seo";
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ["/","/developers.html","/cursor-prompt-generator","/claude-code-prompt-generator","/codex-prompt-generator","/plan","/privacy"].map(path=>({url:"https://www.umprompt.com"+path}));
+  return publicPaths.map(path => ({ url: origin + path }));
 }

@@ -1,14 +1,13 @@
+import { publicMetadata } from "@/lib/public-seo";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 
-export const metadata = {
-  title: "Privacy Policy — Umprompt",
-  description: "How Umprompt handles your data.",
-};
 
 const LAST_UPDATED = "November 8, 2026";
+
+export const metadata = publicMetadata("/privacy");
 
 export default function PrivacyPage() {
   return (

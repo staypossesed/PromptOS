@@ -1,3 +1,4 @@
-import type {Metadata} from "next";
-export const metadata:Metadata={title:"AI Prompt Generator for Developers | Umprompt",description:"Turn a feature or bug report into a brief for Cursor, Claude Code or Codex. Try editable examples for CSV exports, checkout retries and pagination.",alternates:{canonical:"https://www.umprompt.com/developers.html"}};
+import { publicMetadata } from "@/lib/public-seo";
+export const metadata = publicMetadata("/developers.html");
+
 export default function DevelopersLayout({children}:{children:React.ReactNode}){return <>{children}</>}
