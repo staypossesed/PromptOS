@@ -1,3 +1,5 @@
+import { publicMetadata } from "@/lib/public-seo";
 import { HelpContent } from "@/components/public/help-content";
-export const metadata={title:"Help — Umprompt",description:"Start, clarify, use and save your first task in Umprompt."};
+export const metadata = publicMetadata("/help");
+
 export default function HelpPage(){return <HelpContent/>;}

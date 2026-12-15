@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import styles from "./developer-entry.module.css";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -18,8 +19,6 @@ import { canExpandIdea } from "@/lib/prompt-editing";
 import { languageLabels, type AppLanguage } from "@/types/language";
 import { outputMatchesLanguage } from "@/lib/ai/output-policy";
 import { assistantLinks, beginnerFeedback, handoffSteps } from "@/lib/beginner-feedback";
-import { ScorePanel } from "@/components/builder/score-panel";
-import { OutcomeFeedback } from "@/components/builder/outcome-feedback";
 import { PromptRenderer } from "@/components/builder/prompt-output";
 import { IdeaPlaceholder } from "@/components/builder/idea-placeholder";
 import { WritingAssistant } from "@/components/builder/writing-assistant";
@@ -29,10 +28,16 @@ import { rememberVersion, type WorkspaceItem, type ContextProfile } from "@/lib/
 import { dailyCopy } from "@/lib/daily-copy";
 import { dailyTaskKind } from "@/lib/daily-tasks";
 import { parsePromptContext } from "@/lib/prompt-context";
-import { ProfileChooser, SavedTaskDetails, DailyResultTools } from "@/components/workspace/daily-task-tools";
 import type { PromptContext, PromptScore } from "@/types/prompt";
 import { track } from "@/lib/analytics";
 import { nextTaskMetric, type TaskMetric } from "@/lib/task-metrics";
+
+// These panels only appear after the visitor starts a task.
+const ScorePanel = dynamic(() => import("@/components/builder/score-panel").then(m => m.ScorePanel));
+const OutcomeFeedback = dynamic(() => import("@/components/builder/outcome-feedback").then(m => m.OutcomeFeedback));
+const ProfileChooser = dynamic(() => import("@/components/workspace/daily-task-tools").then(m => m.ProfileChooser));
+const SavedTaskDetails = dynamic(() => import("@/components/workspace/daily-task-tools").then(m => m.SavedTaskDetails));
+const DailyResultTools = dynamic(() => import("@/components/workspace/daily-task-tools").then(m => m.DailyResultTools));
 
 const icons = [BookOpen, Mail, CalendarDays, Lightbulb, BriefcaseBusiness, Sparkles];
 export function StartExperience({ campaign }: {campaign?: "email"} = {}) {

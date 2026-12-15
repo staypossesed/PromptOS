@@ -3,6 +3,11 @@ import { LoginForm } from "@/components/auth/login-form";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 
+export const metadata = {
+  title: "Sign in | Umprompt",
+  robots: { index: false, follow: true },
+};
+
 /**
  * /login  — Server Component shell.
  *

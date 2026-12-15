@@ -65,7 +65,8 @@
 .writing-status { font-size: 13px; color: #5d7064; line-height: 1.5; padding-top: 8px; }
 .writing-added { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; color: #3d6550; padding-top: 8px; }
 .writing-added button { display: flex; align-items: center; gap: 5px; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
-.beginner-intro,.beginner-preview { animation: beginner-arrive .45s ease-out both; }
+/* Keep the main heading visible from the first paint. */
+.beginner-preview { animation: beginner-arrive .45s ease-out both; }
 @keyframes beginner-arrive { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 .beginner-reassurance { display: flex; align-items: flex-start; gap: 8px; color: #6c7a68; font-size: 12px; line-height: 1.5; margin: 12px 0 18px; }
 .beginner-reassurance svg { flex-shrink: 0; margin-top: 1px; }
