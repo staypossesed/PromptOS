@@ -423,3 +423,77 @@
 .beginner-next-step { font-size: 14px; line-height: 1.6; color: var(--beginner-muted); margin-top: 12px; }
 @media(max-width:600px){ .example-journey {grid-template-columns:1fr;} }
 @media(max-width:600px){ .public-header {flex-wrap:wrap;} .public-header .beginner-nav {width:100%;justify-content:space-between;} .public-header .beginner-nav > a {font-size:14px;} }
+
+/* New Year 2027 — homepage introduction only */
+.winter27 {isolation:isolate;overflow:clip}
+body:has(.winter27) .um-margins {display:none}
+.winter27 .beginner-header,.winter27 .beginner-hero {color:#fff8e8;position:relative}
+.winter27 .beginner-header {border-color:#fff2;z-index:2}
+.winter27 .beginner-header::before,.winter27 .beginner-hero::before {
+ content:"";position:absolute;inset:0 -100vw;background:#032623;z-index:-1;pointer-events:none
+}
+.winter27 .beginner-header .beginner-brand span,.winter27 .beginner-nav-plans,.winter27 .beginner-language {color:inherit}
+.winter27 option{color:#133832}
+.winter27 .beginner-signin {color:#ffdb9a;border-color:#ffc4797a;border-radius:30px}
+.winter27 .beginner-signin:hover{background:#ffffff12}
+.winter27 .beginner-header a[href="/developers.html"] {color:#e6f1e9;background:#ffffff0d;border-color:#ffffff30}
+.winter27 .beginner-header a[href="/developers.html"] span{background:#ffdc9f;color:#163d30}
+.winter27 .beginner-header a[href="/developers.html"]>svg{color:#f7ce86}
+.winter27 .beginner-main {padding-top:0}
+.winter27 .beginner-hero {grid-template-columns:49% 51%;gap:0;padding:clamp(36px,4vw,72px) 0 48px}
+.winter27 .beginner-hero::before {background:radial-gradient(ellipse 490px 470px at calc(50% + 320px) 47%,#0b493b,transparent),#032623}
+.winter27 .beginner-hero::after {position:absolute;content:"";inset:0 -16vw;pointer-events:none;z-index:-1;opacity:.6;background-image:radial-gradient(circle,#ffda90 1px,transparent 1.65px),radial-gradient(circle,#fffffd90 .85px,transparent 1.2px),radial-gradient(circle,#fffffe60 1px,transparent 1.9px);background-size:241px 177px,111px 119px,169px 239px;background-position:6px 33px,19px 17px,60px 101px;mask-image:linear-gradient(90deg,#000,transparent 32%,#000 70%)}
+.winter27 .beginner-intro{position:relative;z-index:1}
+.winter27 .beginner-eyebrow{color:#f7ce86;letter-spacing:.19em;margin-bottom:14px}
+.winter27 h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:clamp(56px,6.55vw,90px);letter-spacing:-.055em;line-height:.98;color:#fff9e9}
+.winter27 h1 em{font-weight:400;color:#ffda94}
+.winter27 .beginner-subtitle{color:#d2e2db;line-height:1.5;margin:20px 0 24px;max-width:480px}
+.winter27 .beginner-composer{position:relative;padding:20px 22px 15px;background:#fffdf7;border:1px solid #ffe4b5;border-radius:22px;color:#183a32;box-shadow:0 14px 40px #0002}
+.winter27 .beginner-composer:focus-within{box-shadow:0 0 0 3px #f1bc6b90}
+.winter27 .beginner-composer:has(.winter-example)>label{padding-right:152px}
+.winter27 .winter-example{position:absolute;top:14px;right:16px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;background:#f9edda;color:#6e431c;padding:7px 10px;border-radius:50px}
+.winter27 .winter-example:hover{background:#ffdea7}
+.winter27 .beginner-composer textarea{min-height:70px;height:75px;font-size:16px;line-height:1.45}
+.winter27 .beginner-reassurance,.winter27 .writing-controls .writing-enable-hint{display:none}
+.winter27 .writing-controls{margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding-top:6px}
+.winter27 .writing-controls p{font-size:11px}
+.winter27 .writing-enable{font-size:12px;min-height:32px;margin:0}
+.winter27 .beginner-composer .beginner-primary{background:linear-gradient(110deg,#ffdea1,#f4bd68);color:#17352d;border:0;opacity:1}
+.winter27 .beginner-primary:hover:not(:disabled){filter:brightness(1.05)}
+.winter27 .beginner-next-step{font-size:12px;margin:9px 0 0;text-align:center}
+.winter27 .beginner-clarify-disclosure{color:#aac2ba;font-size:12px;line-height:1.5;margin-top:12px}
+.winter27 .beginner-below{color:#d4e7dd;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.winter27 .beginner-below button{color:#ffda93}
+.winter27 .beginner-ideas{margin-top:44px}
+.winter-art{position:relative;width:110%;aspect-ratio:1;margin-left:-1%}
+.winter-art div{position:absolute;inset:0;background:center/contain no-repeat url('/brand/winter-2027.webp');mask-image:linear-gradient(to right,transparent,#000 10%,#000 89%,transparent),linear-gradient(transparent,#000 3%,#000 94%,transparent);mask-composite:intersect}
+.winter-art i{position:absolute;width:22px;aspect-ratio:1;background:#ffda8d;clip-path:polygon(50% 0,57% 39%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 39%);left:10%;top:13%}
+.winter-art i:nth-child(3){left:88%;top:6%;width:14px;animation-delay:-1s}
+.winter-art i:nth-child(4){left:93%;top:71%;width:28px;animation-delay:-2s}
+.winter-art i:nth-child(5){left:5%;top:66%;width:11px}
+@media(prefers-reduced-motion:no-preference){
+ .winter-art i{animation:winterGlow 3s ease-in-out 1}
+ .winter27 .beginner-hero:after{animation:winterFall 4s ease-out both}
+}
+@keyframes winterGlow{50%{opacity:.3;scale:.55}}
+@keyframes winterFall{from{transform:translateY(-22px);opacity:0}}
+@media(max-width:940px){
+ .winter27 .beginner-hero{display:block;padding:36px 0}
+ .winter-art{position:absolute;top:18px;right:-3%;width:30%;margin:0}
+ .winter27 h1{font-size:clamp(44px,7.2vw,68px)}
+ .winter27 .beginner-subtitle{max-width:68%;font-size:16px}
+}
+@media(max-width:640px){
+ .winter27 .beginner-hero{padding:26px 0}
+ .winter27 h1{font-size:9.3vw;line-height:1.04;max-width:71%}
+ .winter27 .beginner-eyebrow{font-size:9px;letter-spacing:.12em;margin-bottom:12px}
+ .winter-art{top:12px;width:38%;right:-6%}
+ .winter27 .beginner-subtitle{max-width:none;font-size:15px;margin:18px 0}
+ .winter27 .beginner-composer{padding:16px}
+ .winter27 .beginner-composer:has(.winter-example)>label{padding-right:0;font-size:15px}
+ .winter27 .winter-example{position:static;margin:-3px 0 6px}
+ .winter27 .writing-controls{gap:0}
+ .winter27 .beginner-below{font-size:12px}
+ .winter27 .beginner-ideas{margin-top:30px}
+ .winter-art i{width:7px!important}
+}
